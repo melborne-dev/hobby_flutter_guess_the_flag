@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/country.dart';
+import '../providers/game_provider.dart';
+import 'result_screen.dart';
+
+class GameScreen extends ConsumerWidget {
+  const GameScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final gameState = ref.watch(quizControllerProvider);
+
+    if (gameState.questions.isEmpty) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (gameState.isComplete) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => ResultScreen(score: gameState.score)),
+        );
+      });
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    final currentCountry = gameState.questions[gameState.currentQuestionIndex];
+    final options = _buildOptions(currentCountry, gameState.questions);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Question ${gameState.currentQuestionIndex + 1} / ${gameState.questions.length}'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(child: Text('Score: ${gameState.score}')),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 16),
+            Text(
+              'Which country does this flag belong to?',
+              style: Theme.of(context).textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            Center(
+              child: Container(
+                width: 180,
+                height: 120,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade200,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  currentCountry.flagCode,
+                  style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            ...options.map(
+              (option) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: FilledButton(
+                  onPressed: gameState.isAnswered
+                      ? null
+                      : () {
+                          ref.read(quizControllerProvider.notifier).answer(option);
+                        },
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Text(option),
+                ),
+              ),
+            ),
+            const Spacer(),
+            if (gameState.isAnswered)
+              FilledButton(
+                onPressed: () {
+                  ref.read(quizControllerProvider.notifier).nextQuestion();
+                },
+                child: const Text('Next Question'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<String> _buildOptions(Country currentCountry, List<Country> allQuestions) {
+    final options = <String>{currentCountry.name};
+    final randomCandidates = List<Country>.from(allQuestions)
+      ..removeWhere((country) => country.name == currentCountry.name);
+
+    while (options.length < 4 && randomCandidates.isNotEmpty) {
+      options.add(randomCandidates.removeAt(0).name);
+    }
+
+    return options.toList()..shuffle();
+  }
+}
