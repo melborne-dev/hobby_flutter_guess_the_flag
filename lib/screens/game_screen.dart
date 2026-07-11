@@ -1,3 +1,4 @@
+import 'package:country_flags/country_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -59,9 +60,10 @@ class GameScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  currentCountry.flagCode,
-                  style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+                child: CountryFlag.fromCountryCode(
+                  currentCountry.isoCode,
+                  height: 120,
+                  width: 180,
                 ),
               ),
             ),
