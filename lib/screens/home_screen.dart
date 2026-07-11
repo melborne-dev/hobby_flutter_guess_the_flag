@@ -10,9 +10,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Guess the Country'),
-      ),
+      appBar: AppBar(title: const Text('Guess the Country')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -26,13 +24,14 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Answer 5 flag questions and see your score.',
+                'Answer as many flags as you can until you hit 3 wrong answers.',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
               FilledButton.icon(
-                onPressed: () {
-                  ref.read(quizControllerProvider.notifier).startGame();
+                onPressed: () async {
+                  await ref.read(quizControllerProvider.notifier).startGame();
+                  if (!context.mounted) return;
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const GameScreen()),
                   );

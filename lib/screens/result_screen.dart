@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 class ResultScreen extends StatelessWidget {
-  const ResultScreen({super.key, required this.score});
+  const ResultScreen({super.key, required this.score, required this.highScore});
 
   final int score;
+  final int highScore;
 
   @override
   Widget build(BuildContext context) {
@@ -15,9 +16,17 @@ class ResultScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('Game Complete', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+              const Text(
+                'Game Complete',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 16),
-              Text('You scored $score out of 5', style: const TextStyle(fontSize: 20)),
+              Text('You scored $score', style: const TextStyle(fontSize: 20)),
+              const SizedBox(height: 8),
+              Text(
+                'High score: $highScore',
+                style: const TextStyle(fontSize: 18),
+              ),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () {

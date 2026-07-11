@@ -20,7 +20,12 @@ class GameScreen extends ConsumerWidget {
     if (gameState.isComplete) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(builder: (_) => ResultScreen(score: gameState.score)),
+          MaterialPageRoute<void>(
+            builder: (_) => ResultScreen(
+              score: gameState.score,
+              highScore: gameState.highScore,
+            ),
+          ),
         );
       });
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -31,7 +36,7 @@ class GameScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Question ${gameState.currentQuestionIndex + 1} / ${gameState.questions.length}'),
+        title: Text('Question ${gameState.currentQuestionIndex + 1}'),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -39,66 +44,79 @@ class GameScreen extends ConsumerWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 16),
-            Text(
-              'Which country does this flag belong to?',
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            Center(
-              child: Container(
-                width: 180,
-                height: 120,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: CountryFlag.fromCountryCode(
-                  currentCountry.isoCode,
-                  height: 120,
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 16),
+              Text(
+                'Which country does this flag belong to?',
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Wrong answers: ${gameState.wrongAnswers} / 3',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 24),
+              Center(
+                child: Container(
                   width: 180,
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            ...options.map(
-              (option) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: FilledButton(
-                  onPressed: gameState.isAnswered
-                      ? null
-                      : () {
-                          ref.read(quizControllerProvider.notifier).answer(option);
-                        },
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade200,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(option),
+                  alignment: Alignment.center,
+                  child: CountryFlag.fromCountryCode(
+                    currentCountry.isoCode,
+                    height: 120,
+                    width: 180,
+                  ),
                 ),
               ),
-            ),
-            const Spacer(),
-            if (gameState.isAnswered)
-              FilledButton(
-                onPressed: () {
-                  ref.read(quizControllerProvider.notifier).nextQuestion();
-                },
-                child: const Text('Next Question'),
+              const SizedBox(height: 24),
+              ...options.map(
+                (option) => Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: FilledButton(
+                    onPressed: gameState.isAnswered
+                        ? null
+                        : () {
+                            ref
+                                .read(quizControllerProvider.notifier)
+                                .answer(option);
+                          },
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: Text(option),
+                  ),
+                ),
               ),
-          ],
+              const SizedBox(height: 12),
+              if (gameState.isAnswered)
+                FilledButton(
+                  onPressed: () {
+                    ref.read(quizControllerProvider.notifier).nextQuestion();
+                  },
+                  child: const Text('Next Question'),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  List<String> _buildOptions(Country currentCountry, List<Country> allQuestions) {
+  List<String> _buildOptions(
+    Country currentCountry,
+    List<Country> allQuestions,
+  ) {
     final options = <String>{currentCountry.name};
     final randomCandidates = List<Country>.from(allQuestions)
       ..removeWhere((country) => country.name == currentCountry.name);
