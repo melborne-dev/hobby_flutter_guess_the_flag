@@ -121,10 +121,15 @@ class GameScreen extends ConsumerWidget {
     final randomCandidates = List<Country>.from(allQuestions)
       ..removeWhere((country) => country.name == currentCountry.name);
 
+    // Shuffle candidates so the wrong options are chosen randomly
+    randomCandidates.shuffle();
+
     while (options.length < 4 && randomCandidates.isNotEmpty) {
       options.add(randomCandidates.removeAt(0).name);
     }
 
-    return options.toList()..shuffle();
+    final result = options.toList();
+    result.shuffle();
+    return result;
   }
 }
